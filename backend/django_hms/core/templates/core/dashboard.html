@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p>Welcome to the Hospital Management System.</p>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Patients</h5>
+                <p class="card-text">{{ patients_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Today's Appointments</h5>
+                <p class="card-text">{{ appointments_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Active Admissions</h5>
+                <p class="card-text">{{ admissions_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

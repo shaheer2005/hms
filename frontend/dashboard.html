@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - HMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">HMS Dashboard</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="patients.html">Patients</a>
+                <a class="nav-link" href="doctors.html">Doctors</a>
+                <a class="nav-link" href="appointments.html">Appointments</a>
+                <a class="nav-link" href="admissions.html">Admissions</a>
+                <a class="nav-link" href="prescriptions.html">Prescriptions</a>
+                <a class="nav-link" href="pharmacy.html">Pharmacy</a>
+                <a class="nav-link" href="lab.html">Lab</a>
+                <a class="nav-link" href="billing.html">Billing</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-4">
+        <h1>Dashboard</h1>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Patients</h5>
+                        <p class="card-text" id="totalPatients">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Doctors</h5>
+                        <p class="card-text" id="totalDoctors">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Today's Appointments</h5>
+                        <p class="card-text" id="todayAppointments">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Active Admissions</h5>
+                        <p class="card-text" id="activeAdmissions">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Prescriptions</h5>
+                        <p class="card-text" id="totalPrescriptions">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Medicines in Stock</h5>
+                        <p class="card-text" id="medicinesInStock">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Lab Tests Available</h5>
+                        <p class="card-text" id="labTestsAvailable">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Pending Bills</h5>
+                        <p class="card-text" id="pendingBills">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        async function loadDashboard() {
+            const headers = { 'Authorization': `Bearer ${token}` };
+
+            // Patients
+            const patients = await fetch('http://127.0.0.1:8000/patients', { headers });
+            if (patients.ok) {
+                const data = await patients.json();
+                document.getElementById('totalPatients').textContent = data.length;
+            } else {
+                document.getElementById('totalPatients').textContent = 'N/A';
+            }
+
+            // Doctors
+            const doctors = await fetch('http://127.0.0.1:8000/doctors', { headers });
+            if (doctors.ok) {
+                const data = await doctors.json();
+                document.getElementById('totalDoctors').textContent = data.length;
+            } else {
+                document.getElementById('totalDoctors').textContent = 'N/A';
+            }
+
+            // Appointments
+            const appointments = await fetch('http://127.0.0.1:8000/appointments', { headers });
+            if (appointments.ok) {
+                const appointmentData = await appointments.json();
+                document.getElementById('todayAppointments').textContent = appointmentData.length;
+            } else {
+                document.getElementById('todayAppointments').textContent = 'N/A';
+            }
+
+            // Admissions
+            const admissions = await fetch('http://127.0.0.1:8000/admissions', { headers });
+            if (admissions.ok) {
+                const admissionData = await admissions.json();
+                const activeCount = admissionData.filter(a => a.status === 'active').length;
+                document.getElementById('activeAdmissions').textContent = activeCount;
+            } else {
+                document.getElementById('activeAdmissions').textContent = 'N/A';
+            }
+
+            // Prescriptions
+            const prescriptions = await fetch('http://127.0.0.1:8000/prescriptions', { headers });
+            if (prescriptions.ok) {
+                const data = await prescriptions.json();
+                document.getElementById('totalPrescriptions').textContent = data.length;
+            } else {
+                document.getElementById('totalPrescriptions').textContent = 'N/A';
+            }
+
+            // Medicines
+            const medicines = await fetch('http://127.0.0.1:8000/medicines', { headers });
+            if (medicines.ok) {
+                const data = await medicines.json();
+                const inStockCount = data.filter(m => m.stock_quantity > 0).length;
+                document.getElementById('medicinesInStock').textContent = inStockCount;
+            } else {
+                document.getElementById('medicinesInStock').textContent = 'N/A';
+            }
+
+            // Lab Tests
+            const labTests = await fetch('http://127.0.0.1:8000/lab-tests', { headers });
+            if (labTests.ok) {
+                const data = await labTests.json();
+                document.getElementById('labTestsAvailable').textContent = data.length;
+            } else {
+                document.getElementById('labTestsAvailable').textContent = 'N/A';
+            }
+
+            // Bills
+            const bills = await fetch('http://127.0.0.1:8000/bills', { headers });
+            if (bills.ok) {
+                const billData = await bills.json();
+                const pendingCount = billData.filter(b => b.status === 'unpaid' || b.status === 'partially paid').length;
+                document.getElementById('pendingBills').textContent = pendingCount;
+            } else {
+                document.getElementById('pendingBills').textContent = 'N/A';
+            }
+        }
+        loadDashboard();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Management - Hospital Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #343a40;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.75);
+            padding: 0.75rem 1rem;
+        }
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,.1);
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: #0d6efd;
+        }
+        .ambulance-card {
+            border-left: 4px solid #28a745;
+        }
+        .status-available { background-color: #e8f5e8; }
+        .status-busy { background-color: #ffe6e6; }
+        .status-maintenance { background-color: #fff3cd; }
+        .status-out_of_service { background-color: #f8f9fa; }
+        .request-pending { background-color: #fff3cd; }
+        .request-assigned { background-color: #e3f2fd; }
+        .request-in_progress { background-color: #fff8e1; }
+        .request-completed { background-color: #e8f5e8; }
+        .request-cancelled { background-color: #ffebee; }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <h5 class="text-white px-3 mb-3">HMS Dashboard</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="admin_dashboard.html">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="patients.html">
+                                <i class="fas fa-users me-2"></i>Patients
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="medical_records.html">
+                                <i class="fas fa-file-medical me-2"></i>Medical Records
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="appointments.html">
+                                <i class="fas fa-calendar-check me-2"></i>Appointments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="emergency.html">
+                                <i class="fas fa-ambulance me-2"></i>Emergency
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="radiology.html">
+                                <i class="fas fa-x-ray me-2"></i>Radiology
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="ambulance.html">
+                                <i class="fas fa-truck-medical me-2"></i>Ambulance
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="prescriptions.html">
+                                <i class="fas fa-prescription me-2"></i>Prescriptions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="lab.html">
+                                <i class="fas fa-flask me-2"></i>Lab Tests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pharmacy.html">
+                                <i class="fas fa-pills me-2"></i>Pharmacy
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">
+                                <i class="fas fa-boxes me-2"></i>Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="billing.html">
+                                <i class="fas fa-dollar-sign me-2"></i>Billing
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2"><i class="fas fa-truck-medical me-2"></i>Ambulance Management</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#addAmbulanceModal">
+                            <i class="fas fa-plus me-1"></i>Add Ambulance
+                        </button>
+                        <button class="btn btn-warning pulse" data-bs-toggle="modal" data-bs-target="#newRequestModal">
+                            <i class="fas fa-exclamation-triangle me-1"></i>New Request
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ambulance Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-truck-medical fa-2x text-success mb-2"></i>
+                                <h4 id="totalAmbulances">0</h4>
+                                <p class="text-muted mb-0">Total Ambulances</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 id="availableAmbulances">0</h4>
+                                <p class="text-muted mb-0">Available</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                <h4 id="busyAmbulances">0</h4>
+                                <p class="text-muted mb-0">In Service</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-wrench fa-2x text-info mb-2"></i>
+                                <h4 id="maintenanceAmbulances">0</h4>
+                                <p class="text-muted mb-0">Maintenance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-clipboard-list fa-2x text-primary mb-2"></i>
+                                <h4 id="totalRequests">0</h4>
+                                <p class="text-muted mb-0">Total Requests</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                                <h4 id="pendingRequests">0</h4>
+                                <p class="text-muted mb-0">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-route fa-2x text-info mb-2"></i>
+                                <h4 id="activeRequests">0</h4>
+                                <p class="text-muted mb-0">In Progress</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 id="completedToday">0</h4>
+                                <p class="text-muted mb-0">Completed Today</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs for different sections -->
+                <ul class="nav nav-tabs" id="ambulanceTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="ambulances-tab" data-bs-toggle="tab" data-bs-target="#ambulances" type="button" role="tab">Ambulances</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="requests-tab" data-bs-toggle="tab" data-bs-target="#requests" type="button" role="tab">Requests</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="ambulanceTabsContent">
+                    <!-- Ambulances Tab -->
+                    <div class="tab-pane fade show active" id="ambulances" role="tabpanel">
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5><i class="fas fa-truck-medical me-2"></i>Fleet Overview</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="ambulancesContainer">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-truck-medical fa-3x mb-3"></i>
+                                        <p>Loading ambulances...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Requests Tab -->
+                    <div class="tab-pane fade" id="requests" role="tabpanel">
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5><i class="fas fa-clipboard-list me-2"></i>Ambulance Requests</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="requestsContainer">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                                        <p>Loading requests...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Ambulance Modal -->
+    <div class="modal fade" id="addAmbulanceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Ambulance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ambulanceForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Number</label>
+                                <input type="text" class="form-control" id="vehicleNumber" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">License Plate</label>
+                                <input type="text" class="form-control" id="licensePlate" required>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Type</label>
+                                <select class="form-select" id="ambulanceType" required>
+                                    <option value="basic_life_support">Basic Life Support (BLS)</option>
+                                    <option value="advanced_life_support">Advanced Life Support (ALS)</option>
+                                    <option value="critical_care">Critical Care Transport</option>
+                                    <option value="neonatal">Neonatal Transport</option>
+                                    <option value="air_ambulance">Air Ambulance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="ambulanceStatus" required>
+                                    <option value="available">Available</option>
+                                    <option value="busy">Busy</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="out_of_service">Out of Service</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Base Location</label>
+                                <input type="text" class="form-control" id="baseLocation" placeholder="Hospital name or address">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Number</label>
+                                <input type="tel" class="form-control" id="contactNumber">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Equipment</label>
+                            <textarea class="form-control" id="equipment" rows="3" placeholder="List of medical equipment available..."></textarea>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="ambulanceNotes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAmbulance()">Save Ambulance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Ambulance Request Modal -->
+    <div class="modal fade" id="newRequestModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>New Ambulance Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="requestForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Patient</label>
+                                <select class="form-select" id="requestPatientId">
+                                    <option value="">Select Existing Patient...</option>
+                                </select>
+                                <div class="form-text">Or leave empty to create new patient</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="requestPriority" required>
+                                    <option value="routine">Routine</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="emergency">Emergency</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- New Patient Fields -->
+                        <div id="newRequestPatientFields" style="display: none;">
+                            <hr>
+                            <h6>New Patient Information</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="newRequestPatientFirstName">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="newRequestPatientLastName">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone</label>
+                                    <input type="tel" class="form-control" id="newRequestPatientPhone">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Emergency Contact</label>
+                                    <input type="text" class="form-control" id="newRequestPatientEmergencyContact">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Pickup Location</label>
+                                <textarea class="form-control" id="pickupLocation" rows="2" placeholder="Address where patient needs to be picked up..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Destination</label>
+                                <textarea class="form-control" id="destination" rows="2" placeholder="Hospital or destination address..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Request Type</label>
+                                <select class="form-select" id="requestType" required>
+                                    <option value="emergency_transport">Emergency Transport</option>
+                                    <option value="non_emergency_transport">Non-Emergency Transport</option>
+                                    <option value="inter_facility_transfer">Inter-Facility Transfer</option>
+                                    <option value="organ_transport">Organ Transport</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Requested By</label>
+                                <input type="text" class="form-control" id="requestedBy" placeholder="Name of person making request">
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Patient Condition</label>
+                            <textarea class="form-control" id="patientCondition" rows="2" placeholder="Describe patient's condition, vital signs, etc..." required></textarea>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Special Requirements</label>
+                            <textarea class="form-control" id="specialRequirements" rows="2" placeholder="Ventilator, incubator, stretcher, etc..."></textarea>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="requestNotes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="saveAmbulanceRequest()">
+                        <i class="fas fa-paper-plane me-1"></i>Submit Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const token = localStorage.getItem('token');
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAmbulances();
+            loadAmbulanceRequests();
+            loadPatients();
+            updateStats();
+
+            // Toggle new patient fields for request
+            document.getElementById('requestPatientId').addEventListener('change', function() {
+                const newPatientFields = document.getElementById('newRequestPatientFields');
+                newPatientFields.style.display = this.value ? 'none' : 'block';
+            });
+        });
+
+        async function loadAmbulances() {
+            try {
+                const response = await fetch(`${API_BASE}/ambulances`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const ambulances = await response.json();
+                displayAmbulances(ambulances);
+            } catch (error) {
+                console.error('Error loading ambulances:', error);
+                document.getElementById('ambulancesContainer').innerHTML =
+                    '<div class="text-center text-danger"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Error loading ambulances</p></div>';
+            }
+        }
+
+        function displayAmbulances(ambulances) {
+            const container = document.getElementById('ambulancesContainer');
+            if (ambulances.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-truck-medical fa-3x mb-3"></i><p>No ambulances found</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            ambulances.forEach(ambulance => {
+                const statusClass = `status-${ambulance.status}`;
+                const statusBadge = ambulance.status === 'available' ? 'success' :
+                                   ambulance.status === 'busy' ? 'warning' :
+                                   ambulance.status === 'maintenance' ? 'info' : 'secondary';
+
+                container.innerHTML += `
+                    <div class="card ambulance-card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h6 class="card-title mb-0 me-2">
+                                            <i class="fas fa-truck-medical me-2"></i>${ambulance.vehicle_number}
+                                        </h6>
+                                        <span class="badge bg-${statusBadge}">${ambulance.status}</span>
+                                    </div>
+                                    <p class="card-text mb-1"><strong>License Plate:</strong> ${ambulance.license_plate}</p>
+                                    <p class="card-text mb-1"><strong>Type:</strong> ${ambulance.type.replace('_', ' ').toUpperCase()}</p>
+                                    <p class="card-text mb-1"><strong>Base Location:</strong> ${ambulance.base_location || 'N/A'}</p>
+                                    ${ambulance.equipment ? `<p class="card-text mb-1"><strong>Equipment:</strong> ${ambulance.equipment}</p>` : ''}
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary mb-1" onclick="viewAmbulanceDetails(${ambulance.id})">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="editAmbulance(${ambulance.id})">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function loadAmbulanceRequests() {
+            try {
+                const response = await fetch(`${API_BASE}/ambulance-requests`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const requests = await response.json();
+                displayAmbulanceRequests(requests);
+            } catch (error) {
+                console.error('Error loading ambulance requests:', error);
+                document.getElementById('requestsContainer').innerHTML =
+                    '<div class="text-center text-danger"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Error loading requests</p></div>';
+            }
+        }
+
+        function displayAmbulanceRequests(requests) {
+            const container = document.getElementById('requestsContainer');
+            if (requests.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-clipboard-list fa-3x mb-3"></i><p>No ambulance requests found</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            requests.forEach(request => {
+                const requestTime = new Date(request.request_time).toLocaleString();
+                const priorityClass = request.priority === 'emergency' ? 'danger' :
+                                     request.priority === 'urgent' ? 'warning' : 'secondary';
+                const statusClass = `request-${request.status}`;
+
+                container.innerHTML += `
+                    <div class="card ${statusClass} mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h6 class="card-title mb-0 me-2">Request #${request.id}</h6>
+                                        <span class="badge bg-${priorityClass}">${request.priority}</span>
+                                        <span class="badge bg-info ms-2">${request.status.replace('_', ' ')}</span>
+                                    </div>
+                                    <p class="card-text mb-1"><strong>Patient:</strong> ${request.patient ? request.patient.first_name + ' ' + request.patient.last_name : 'Unknown'}</p>
+                                    <p class="card-text mb-1"><strong>From:</strong> ${request.pickup_location}</p>
+                                    <p class="card-text mb-1"><strong>To:</strong> ${request.destination}</p>
+                                    <p class="card-text mb-1"><strong>Requested:</strong> ${requestTime}</p>
+                                    ${request.ambulance ? `<p class="card-text mb-1"><strong>Ambulance:</strong> ${request.ambulance.vehicle_number}</p>` : ''}
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary mb-1" onclick="viewRequestDetails(${request.id})">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                    ${request.status === 'pending' ? `<button class="btn btn-sm btn-outline-success" onclick="assignAmbulance(${request.id})">
+                                        <i class="fas fa-truck-medical"></i> Assign
+                                    </button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function loadPatients() {
+            try {
+                const response = await fetch(`${API_BASE}/patients`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const patients = await response.json();
+
+                const select = document.getElementById('requestPatientId');
+                select.innerHTML = '<option value="">Select Existing Patient...</option>';
+                patients.forEach(patient => {
+                    select.innerHTML += `<option value="${patient.id}">${patient.first_name} ${patient.last_name}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+
+        async function updateStats() {
+            try {
+                const [ambulancesResponse, requestsResponse] = await Promise.all([
+                    fetch(`${API_BASE}/ambulances`, { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch(`${API_BASE}/ambulance-requests`, { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+
+                const ambulances = await ambulancesResponse.json();
+                const requests = await requestsResponse.json();
+
+                const totalAmbulances = ambulances.length;
+                const availableAmbulances = ambulances.filter(a => a.status === 'available').length;
+                const busyAmbulances = ambulances.filter(a => a.status === 'busy').length;
+                const maintenanceAmbulances = ambulances.filter(a => a.status === 'maintenance').length;
+
+                const totalRequests = requests.length;
+                const pendingRequests = requests.filter(r => r.status === 'pending').length;
+                const activeRequests = requests.filter(r => r.status === 'assigned' || r.status === 'in_progress').length;
+                const completedToday = requests.filter(r => {
+                    if (r.status !== 'completed' || !r.completion_time) return false;
+                    const completionDate = new Date(r.completion_time);
+                    const today = new Date();
+                    return completionDate.toDateString() === today.toDateString();
+                }).length;
+
+                document.getElementById('totalAmbulances').textContent = totalAmbulances;
+                document.getElementById('availableAmbulances').textContent = availableAmbulances;
+                document.getElementById('busyAmbulances').textContent = busyAmbulances;
+                document.getElementById('maintenanceAmbulances').textContent = maintenanceAmbulances;
+
+                document.getElementById('totalRequests').textContent = totalRequests;
+                document.getElementById('pendingRequests').textContent = pendingRequests;
+                document.getElementById('activeRequests').textContent = activeRequests;
+                document.getElementById('completedToday').textContent = completedToday;
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        async function saveAmbulance() {
+            const formData = {
+                vehicle_number: document.getElementById('vehicleNumber').value,
+                license_plate: document.getElementById('licensePlate').value,
+                type: document.getElementById('ambulanceType').value,
+                status: document.getElementById('ambulanceStatus').value,
+                base_location: document.getElementById('baseLocation').value,
+                contact_number: document.getElementById('contactNumber').value,
+                equipment: document.getElementById('equipment').value,
+                notes: document.getElementById('ambulanceNotes').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/ambulances`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    alert('Ambulance added successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('addAmbulanceModal')).hide();
+                    document.getElementById('ambulanceForm').reset();
+                    loadAmbulances();
+                    updateStats();
+                } else {
+                    alert('Error adding ambulance');
+                }
+            } catch (error) {
+                console.error('Error saving ambulance:', error);
+                alert('Error adding ambulance');
+            }
+        }
+
+        async function saveAmbulanceRequest() {
+            const patientId = document.getElementById('requestPatientId').value;
+
+            let finalPatientId = patientId;
+            if (!patientId) {
+                // Create new patient first
+                const newPatientData = {
+                    first_name: document.getElementById('newRequestPatientFirstName').value,
+                    last_name: document.getElementById('newRequestPatientLastName').value,
+                    phone: document.getElementById('newRequestPatientPhone').value,
+                    emergency_contact_name: document.getElementById('newRequestPatientEmergencyContact').value,
+                    date_of_birth: null,
+                    gender: null,
+                    email: null,
+                    address: null,
+                    emergency_contact_phone: null,
+                    blood_group: null,
+                    allergies: null,
+                    medical_history: null
+                };
+
+                try {
+                    const patientResponse = await fetch(`${API_BASE}/patients`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(newPatientData)
+                    });
+
+                    if (patientResponse.ok) {
+                        const newPatient = await patientResponse.json();
+                        finalPatientId = newPatient.id;
+                    } else {
+                        alert('Error creating new patient');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error creating patient:', error);
+                    alert('Error creating new patient');
+                    return;
+                }
+            }
+
+            const formData = {
+                patient_id: parseInt(finalPatientId),
+                request_time: new Date().toISOString(),
+                pickup_location: document.getElementById('pickupLocation').value,
+                destination: document.getElementById('destination').value,
+                priority: document.getElementById('requestPriority').value,
+                request_type: document.getElementById('requestType').value,
+                patient_condition: document.getElementById('patientCondition').value,
+                special_requirements: document.getElementById('specialRequirements').value,
+                requested_by: document.getElementById('requestedBy').value,
+                notes: document.getElementById('requestNotes').value,
+                status: 'pending'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/ambulance-requests`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    alert('Ambulance request submitted successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('newRequestModal')).hide();
+                    document.getElementById('requestForm').reset();
+                    document.getElementById('newRequestPatientFields').style.display = 'none';
+                    loadAmbulanceRequests();
+                    updateStats();
+                } else {
+                    alert('Error submitting ambulance request');
+                }
+            } catch (error) {
+                console.error('Error saving ambulance request:', error);
+                alert('Error submitting ambulance request');
+            }
+        }
+
+        // Helper functions
+        function viewAmbulanceDetails(ambulanceId) {
+            alert('Ambulance details view is not implemented yet.');
+        }
+
+        function editAmbulance(ambulanceId) {
+            alert('Ambulance editing is not implemented yet.');
+        }
+
+        function viewRequestDetails(requestId) {
+            alert('Request details view is not implemented yet.');
+        }
+
+        async function assignAmbulance(requestId) {
+            try {
+                const availableResponse = await fetch(`${API_BASE}/ambulances/available`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const ambulances = await availableResponse.json();
+
+                if (!Array.isArray(ambulances) || ambulances.length === 0) {
+                    alert('No available ambulances found to assign.');
+                    return;
+                }
+
+                const options = ambulances.map(a => `${a.id}: ${a.vehicle_number} (${a.type || 'unknown'})`).join('\n');
+                const selected = prompt(`Enter the ID of the ambulance to assign:\n${options}`);
+                if (!selected) {
+                    return;
+                }
+
+                const ambulanceId = parseInt(selected, 10);
+                if (isNaN(ambulanceId) || !ambulances.some(a => a.id === ambulanceId)) {
+                    alert('Invalid ambulance ID selected.');
+                    return;
+                }
+
+                const updateResponse = await fetch(`${API_BASE}/ambulance-requests/${requestId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 'assigned', ambulance_id: ambulanceId })
+                });
+
+                if (updateResponse.ok) {
+                    alert('Ambulance assigned successfully.');
+                    loadAmbulanceRequests();
+                    updateStats();
+                } else {
+                    const errorText = await updateResponse.text();
+                    console.error('Assignment failed:', errorText);
+                    alert('Failed to assign ambulance.');
+                }
+            } catch (error) {
+                console.error('Error assigning ambulance:', error);
+                alert('Error assigning ambulance.');
+            }
+        }
+    </script>
+</body>
+</html>

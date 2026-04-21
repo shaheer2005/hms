@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Management - Hospital Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #343a40;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.75);
+            padding: 0.75rem 1rem;
+        }
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,.1);
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: #0d6efd;
+        }
+        .emergency-card {
+            border-left: 4px solid #dc3545;
+            background: linear-gradient(135deg, #ffe6e6 0%, #ffffff 100%);
+        }
+        .triage-level-1 {
+            border-left: 4px solid #dc3545;
+            background: linear-gradient(135deg, #ffe6e6 0%, #ffffff 100%);
+        }
+        .triage-level-2 {
+            border-left: 4px solid #fd7e14;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffffff 100%);
+        }
+        .triage-level-3 {
+            border-left: 4px solid #ffc107;
+            background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
+        }
+        .triage-level-4 {
+            border-left: 4px solid #17a2b8;
+            background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+        }
+        .triage-level-5 {
+            border-left: 4px solid #6c757d;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .status-active { background-color: #ffe6e6; }
+        .status-completed { background-color: #e8f5e8; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <h5 class="text-white px-3 mb-3">HMS Dashboard</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="admin_dashboard.html">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="patients.html">
+                                <i class="fas fa-users me-2"></i>Patients
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="medical_records.html">
+                                <i class="fas fa-file-medical me-2"></i>Medical Records
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="appointments.html">
+                                <i class="fas fa-calendar-check me-2"></i>Appointments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="emergency.html">
+                                <i class="fas fa-ambulance me-2"></i>Emergency
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="radiology.html">
+                                <i class="fas fa-x-ray me-2"></i>Radiology
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="ambulance.html">
+                                <i class="fas fa-truck-medical me-2"></i>Ambulance
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="prescriptions.html">
+                                <i class="fas fa-prescription me-2"></i>Prescriptions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="lab.html">
+                                <i class="fas fa-flask me-2"></i>Lab Tests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pharmacy.html">
+                                <i class="fas fa-pills me-2"></i>Pharmacy
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="inventory.html">
+                                <i class="fas fa-boxes me-2"></i>Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="billing.html">
+                                <i class="fas fa-dollar-sign me-2"></i>Billing
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2"><i class="fas fa-ambulance me-2"></i>Emergency Management</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-danger me-2 pulse" data-bs-toggle="modal" data-bs-target="#addEmergencyModal">
+                            <i class="fas fa-plus me-1"></i>New Emergency Case
+                        </button>
+                        <button class="btn btn-warning" onclick="loadActiveEmergencies()">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Active Cases
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Emergency Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-procedures fa-2x text-danger mb-2"></i>
+                                <h4 id="totalCases">0</h4>
+                                <p class="text-muted mb-0">Total Cases</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                <h4 id="activeCases">0</h4>
+                                <p class="text-muted mb-0">Active Cases</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                                <h4 id="level1Cases">0</h4>
+                                <p class="text-muted mb-0">Level 1 (Critical)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-user-md fa-2x text-info mb-2"></i>
+                                <h4 id="assignedDoctors">0</h4>
+                                <p class="text-muted mb-0">Assigned Doctors</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-user-nurse fa-2x text-primary mb-2"></i>
+                                <h4 id="assignedNurses">0</h4>
+                                <p class="text-muted mb-0">Assigned Nurses</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 id="completedToday">0</h4>
+                                <p class="text-muted mb-0">Completed Today</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Cases -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-procedures me-2"></i>Emergency Cases</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="emergencyCasesContainer">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-procedures fa-3x mb-3"></i>
+                                        <p>Loading emergency cases...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Emergency Case Modal -->
+    <div class="modal fade" id="addEmergencyModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-ambulance me-2"></i>New Emergency Case</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="emergencyCaseForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Patient</label>
+                                <select class="form-select" id="emergencyPatientId">
+                                    <option value="">Select Existing Patient...</option>
+                                </select>
+                                <div class="form-text">Or leave empty to create new patient</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Triage Level</label>
+                                <select class="form-select" id="triageLevel" required>
+                                    <option value="level_1">Level 1 - Resuscitation (Immediate)</option>
+                                    <option value="level_2">Level 2 - Emergent (Within 10 min)</option>
+                                    <option value="level_3">Level 3 - Urgent (Within 30 min)</option>
+                                    <option value="level_4">Level 4 - Less Urgent (Within 60 min)</option>
+                                    <option value="level_5">Level 5 - Non-Urgent (Within 120 min)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- New Patient Fields (shown when no patient selected) -->
+                        <div id="newPatientFields" style="display: none;">
+                            <hr>
+                            <h6>New Patient Information</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="newPatientFirstName">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="newPatientLastName">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone</label>
+                                    <input type="tel" class="form-control" id="newPatientPhone">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Emergency Contact</label>
+                                    <input type="text" class="form-control" id="newPatientEmergencyContact">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Chief Complaint</label>
+                                <textarea class="form-control" id="chiefComplaint" rows="3" placeholder="Patient's main complaint/symptoms..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Initial Assessment</label>
+                                <textarea class="form-control" id="initialAssessment" rows="3" placeholder="Initial assessment findings..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Vital Signs on Arrival</label>
+                                <textarea class="form-control" id="vitalSignsOnArrival" rows="3" placeholder="BP, HR, RR, Temp, O2 Sat, etc..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Treatment Given</label>
+                                <textarea class="form-control" id="treatmentGiven" rows="3" placeholder="Initial treatment provided..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned Doctor</label>
+                                <select class="form-select" id="assignedDoctorId" required>
+                                    <option value="">Select Doctor...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned Nurse</label>
+                                <select class="form-select" id="assignedNurseId" required>
+                                    <option value="">Select Nurse...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="saveEmergencyCase()">
+                        <i class="fas fa-save me-1"></i>Save Emergency Case
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Case Details Modal -->
+    <div class="modal fade" id="caseDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Emergency Case Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="caseDetailsContent">
+                    <!-- Case details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="completeCaseBtn" style="display: none;" onclick="completeEmergencyCase()">
+                        <i class="fas fa-check me-1"></i>Mark as Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const token = localStorage.getItem('token');
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEmergencyCases();
+            loadPatients();
+            loadDoctors();
+            loadNurses();
+            updateStats();
+
+            // Toggle new patient fields
+            document.getElementById('emergencyPatientId').addEventListener('change', function() {
+                const newPatientFields = document.getElementById('newPatientFields');
+                newPatientFields.style.display = this.value ? 'none' : 'block';
+            });
+        });
+
+        async function loadEmergencyCases() {
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const cases = await response.json();
+                displayEmergencyCases(cases);
+            } catch (error) {
+                console.error('Error loading emergency cases:', error);
+                document.getElementById('emergencyCasesContainer').innerHTML =
+                    '<div class="text-center text-danger"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Error loading emergency cases</p></div>';
+            }
+        }
+
+        function displayEmergencyCases(cases) {
+            const container = document.getElementById('emergencyCasesContainer');
+            if (cases.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-procedures fa-3x mb-3"></i><p>No emergency cases found</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            cases.forEach(caseItem => {
+                const arrivalTime = new Date(caseItem.arrival_time).toLocaleString();
+                const triageClass = `triage-${caseItem.triage_level}`;
+                const statusClass = `status-${caseItem.status}`;
+
+                container.innerHTML += `
+                    <div class="card ${triageClass} mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h6 class="card-title mb-0 me-2">Case #${caseItem.id}</h6>
+                                        <span class="badge bg-danger">${caseItem.triage_level.replace('_', ' ').toUpperCase()}</span>
+                                        <span class="badge ${statusClass} ms-2">${caseItem.status}</span>
+                                    </div>
+                                    <p class="card-text mb-1"><strong>Patient:</strong> ${caseItem.patient ? caseItem.patient.first_name + ' ' + caseItem.patient.last_name : 'Unknown'}</p>
+                                    <p class="card-text mb-1"><strong>Arrival:</strong> ${arrivalTime}</p>
+                                    <p class="card-text mb-1"><strong>Chief Complaint:</strong> ${caseItem.chief_complaint || 'N/A'}</p>
+                                    ${caseItem.assigned_doctor ? `<p class="card-text mb-1"><strong>Doctor:</strong> Dr. ${caseItem.assigned_doctor.user ? caseItem.assigned_doctor.user.first_name + ' ' + caseItem.assigned_doctor.user.last_name : 'Unknown'}</p>` : ''}
+                                    ${caseItem.disposition ? `<p class="card-text mb-1"><strong>Disposition:</strong> ${caseItem.disposition}</p>` : ''}
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary mb-1" onclick="viewCaseDetails(${caseItem.id})">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                    ${caseItem.status === 'active' ? `<button class="btn btn-sm btn-outline-success" onclick="updateCaseStatus(${caseItem.id}, 'completed')">
+                                        <i class="fas fa-check"></i> Complete
+                                    </button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function loadActiveEmergencies() {
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases/active`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const activeCases = await response.json();
+                displayEmergencyCases(activeCases);
+            } catch (error) {
+                console.error('Error loading active emergencies:', error);
+            }
+        }
+
+        async function loadPatients() {
+            try {
+                const response = await fetch(`${API_BASE}/patients`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const patients = await response.json();
+
+                const select = document.getElementById('emergencyPatientId');
+                select.innerHTML = '<option value="">Select Existing Patient...</option>';
+                patients.forEach(patient => {
+                    select.innerHTML += `<option value="${patient.id}">${patient.first_name} ${patient.last_name}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+
+        async function loadDoctors() {
+            try {
+                const response = await fetch(`${API_BASE}/doctors`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const doctors = await response.json();
+
+                const select = document.getElementById('assignedDoctorId');
+                select.innerHTML = '<option value="">Select Doctor...</option>';
+                doctors.forEach(doctor => {
+                    select.innerHTML += `<option value="${doctor.id}">Dr. ${doctor.user ? doctor.user.first_name + ' ' + doctor.user.last_name : 'Unknown'}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading doctors:', error);
+            }
+        }
+
+        async function loadNurses() {
+            try {
+                // For now, we'll load all users and filter by role. In a real system, you'd have a nurses endpoint
+                const response = await fetch(`${API_BASE}/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const users = await response.json();
+                const nurses = users.filter(user => user.role_id === 3); // Assuming role_id 3 is nurse
+
+                const select = document.getElementById('assignedNurseId');
+                select.innerHTML = '<option value="">Select Nurse...</option>';
+                nurses.forEach(nurse => {
+                    select.innerHTML += `<option value="${nurse.id}">${nurse.first_name} ${nurse.last_name}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading nurses:', error);
+            }
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const cases = await response.json();
+
+                const totalCases = cases.length;
+                const activeCases = cases.filter(c => c.status === 'active').length;
+                const level1Cases = cases.filter(c => c.triage_level === 'level_1' && c.status === 'active').length;
+                const assignedDoctors = [...new Set(cases.filter(c => c.assigned_doctor_id).map(c => c.assigned_doctor_id))].length;
+                const assignedNurses = [...new Set(cases.filter(c => c.assigned_nurse_id).map(c => c.assigned_nurse_id))].length;
+                const completedToday = cases.filter(c => {
+                    if (c.status !== 'completed' || !c.disposition_time) return false;
+                    const completionDate = new Date(c.disposition_time);
+                    const today = new Date();
+                    return completionDate.toDateString() === today.toDateString();
+                }).length;
+
+                document.getElementById('totalCases').textContent = totalCases;
+                document.getElementById('activeCases').textContent = activeCases;
+                document.getElementById('level1Cases').textContent = level1Cases;
+                document.getElementById('assignedDoctors').textContent = assignedDoctors;
+                document.getElementById('assignedNurses').textContent = assignedNurses;
+                document.getElementById('completedToday').textContent = completedToday;
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        async function saveEmergencyCase() {
+            const patientId = document.getElementById('emergencyPatientId').value;
+
+            let finalPatientId = patientId;
+            if (!patientId) {
+                // Create new patient first
+                const newPatientData = {
+                    first_name: document.getElementById('newPatientFirstName').value,
+                    last_name: document.getElementById('newPatientLastName').value,
+                    phone: document.getElementById('newPatientPhone').value,
+                    emergency_contact_name: document.getElementById('newPatientEmergencyContact').value,
+                    date_of_birth: null,
+                    gender: null,
+                    email: null,
+                    address: null,
+                    emergency_contact_phone: null,
+                    blood_group: null,
+                    allergies: null,
+                    medical_history: null
+                };
+
+                try {
+                    const patientResponse = await fetch(`${API_BASE}/patients`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(newPatientData)
+                    });
+
+                    if (patientResponse.ok) {
+                        const newPatient = await patientResponse.json();
+                        finalPatientId = newPatient.id;
+                    } else {
+                        alert('Error creating new patient');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error creating patient:', error);
+                    alert('Error creating new patient');
+                    return;
+                }
+            }
+
+            const formData = {
+                patient_id: parseInt(finalPatientId),
+                triage_level: document.getElementById('triageLevel').value,
+                arrival_time: new Date().toISOString(),
+                chief_complaint: document.getElementById('chiefComplaint').value,
+                vital_signs_on_arrival: document.getElementById('vitalSignsOnArrival').value,
+                initial_assessment: document.getElementById('initialAssessment').value,
+                treatment_given: document.getElementById('treatmentGiven').value,
+                assigned_doctor_id: document.getElementById('assignedDoctorId').value ? parseInt(document.getElementById('assignedDoctorId').value) : null,
+                assigned_nurse_id: document.getElementById('assignedNurseId').value ? parseInt(document.getElementById('assignedNurseId').value) : null,
+                status: 'active'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    alert('Emergency case created successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('addEmergencyModal')).hide();
+                    document.getElementById('emergencyCaseForm').reset();
+                    document.getElementById('newPatientFields').style.display = 'none';
+                    loadEmergencyCases();
+                    updateStats();
+                } else {
+                    alert('Error creating emergency case');
+                }
+            } catch (error) {
+                console.error('Error saving emergency case:', error);
+                alert('Error creating emergency case');
+            }
+        }
+
+        async function viewCaseDetails(caseId) {
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const cases = await response.json();
+                const caseItem = cases.find(c => c.id == caseId);
+
+                if (!caseItem) {
+                    alert('Case not found');
+                    return;
+                }
+
+                const arrivalTime = new Date(caseItem.arrival_time).toLocaleString();
+                const content = document.getElementById('caseDetailsContent');
+
+                content.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Patient Information</h6>
+                            <p><strong>Name:</strong> ${caseItem.patient ? caseItem.patient.first_name + ' ' + caseItem.patient.last_name : 'Unknown'}</p>
+                            <p><strong>Triage Level:</strong> <span class="badge bg-danger">${caseItem.triage_level.replace('_', ' ').toUpperCase()}</span></p>
+                            <p><strong>Arrival Time:</strong> ${arrivalTime}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-${caseItem.status === 'active' ? 'warning' : 'success'}">${caseItem.status}</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Assignment</h6>
+                            <p><strong>Doctor:</strong> ${caseItem.assigned_doctor ? 'Dr. ' + caseItem.assigned_doctor.user.first_name + ' ' + caseItem.assigned_doctor.user.last_name : 'Not assigned'}</p>
+                            <p><strong>Nurse:</strong> ${caseItem.assigned_nurse ? caseItem.assigned_nurse.first_name + ' ' + caseItem.assigned_nurse.last_name : 'Not assigned'}</p>
+                            ${caseItem.disposition ? `<p><strong>Disposition:</strong> ${caseItem.disposition}</p>` : ''}
+                            ${caseItem.disposition_time ? `<p><strong>Disposition Time:</strong> ${new Date(caseItem.disposition_time).toLocaleString()}</p>` : ''}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Clinical Information</h6>
+                            <p><strong>Chief Complaint:</strong></p>
+                            <p class="text-muted">${caseItem.chief_complaint || 'N/A'}</p>
+                            <p><strong>Initial Assessment:</strong></p>
+                            <p class="text-muted">${caseItem.initial_assessment || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Vital Signs & Treatment</h6>
+                            <p><strong>Vital Signs on Arrival:</strong></p>
+                            <p class="text-muted">${caseItem.vital_signs_on_arrival || 'N/A'}</p>
+                            <p><strong>Treatment Given:</strong></p>
+                            <p class="text-muted">${caseItem.treatment_given || 'N/A'}</p>
+                        </div>
+                    </div>
+                `;
+
+                const completeBtn = document.getElementById('completeCaseBtn');
+                completeBtn.style.display = caseItem.status === 'active' ? 'inline-block' : 'none';
+                completeBtn.setAttribute('onclick', `completeEmergencyCase(${caseId})`);
+
+                const modal = new bootstrap.Modal(document.getElementById('caseDetailsModal'));
+                modal.show();
+            } catch (error) {
+                console.error('Error loading case details:', error);
+                alert('Error loading case details');
+            }
+        }
+
+        async function completeEmergencyCase(caseId) {
+            try {
+                const disposition = prompt('Enter disposition for this case (e.g. discharged, admitted, transferred):', 'discharged');
+                const payload = { status: 'completed' };
+                if (disposition) {
+                    payload.disposition = disposition;
+                    payload.disposition_time = new Date().toISOString();
+                }
+
+                const response = await fetch(`${API_BASE}/emergency-cases/${caseId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('Emergency case marked completed.');
+                    bootstrap.Modal.getInstance(document.getElementById('caseDetailsModal')).hide();
+                    loadEmergencyCases();
+                    updateStats();
+                } else {
+                    const errorText = await response.text();
+                    console.error('Error completing case:', errorText);
+                    alert('Failed to complete emergency case.');
+                }
+            } catch (error) {
+                console.error('Error completing case:', error);
+                alert('Failed to complete emergency case.');
+            }
+        }
+
+        async function updateCaseStatus(caseId, newStatus) {
+            try {
+                const response = await fetch(`${API_BASE}/emergency-cases/${caseId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    alert(`Emergency case status updated to ${newStatus}`);
+                    loadEmergencyCases();
+                    updateStats();
+                } else {
+                    const errorText = await response.text();
+                    console.error('Error updating status:', errorText);
+                    alert('Failed to update emergency case status.');
+                }
+            } catch (error) {
+                console.error('Error updating case status:', error);
+                alert('Failed to update emergency case status.');
+            }
+        }
+    </script>
+</body>
+</html>
